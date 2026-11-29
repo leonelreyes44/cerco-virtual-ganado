@@ -1,0 +1,983 @@
+{
+ "YOLO11n": {
+  "parametros_M": 2.61,
+  "pesos_MB": 5.5,
+  "prueba": {
+   "map50": 0.926,
+   "map75": 0.881,
+   "map": 0.77,
+   "ap_5095_por_clase": {
+    "vaca": 0.853,
+    "otro_animal": 0.687
+   },
+   "conteo_por_clase": {
+    "vaca": {
+     "reales": 14,
+     "aciertos": 13,
+     "fp": 1,
+     "no_detectados": 1
+    },
+    "otro_animal": {
+     "reales": 31,
+     "aciertos": 25,
+     "fp": 2,
+     "no_detectados": 6
+    }
+   },
+   "reales": 45,
+   "aciertos": 38,
+   "fp": 3,
+   "no_detectados": 7,
+   "pct_detectados": 84.4,
+   "precision": 92.7,
+   "por_imagen": [
+    {
+     "imagen": "foto_f12.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "foto_f18.jpg",
+     "reales": 2,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "imagen": "foto_f22.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 1,
+     "fn": 0
+    },
+    {
+     "imagen": "foto_f29.jpg",
+     "reales": 2,
+     "aciertos": 2,
+     "fp": 1,
+     "fn": 0
+    },
+    {
+     "imagen": "foto_f34.jpg",
+     "reales": 4,
+     "aciertos": 4,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "foto_f42.jpg",
+     "reales": 2,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "imagen": "foto_f49.jpg",
+     "reales": 2,
+     "aciertos": 2,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "foto_f51.jpg",
+     "reales": 3,
+     "aciertos": 2,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "imagen": "foto_f52.jpg",
+     "reales": 2,
+     "aciertos": 2,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "foto_f55.jpg",
+     "reales": 2,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "imagen": "foto_f56.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "mixta_escena_s2v16_0985.jpg",
+     "reales": 6,
+     "aciertos": 4,
+     "fp": 1,
+     "fn": 2
+    },
+    {
+     "imagen": "mixta_escena_s2v20_0305.jpg",
+     "reales": 2,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "imagen": "mixta_escena_s2v20_0835.jpg",
+     "reales": 2,
+     "aciertos": 2,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_caballo_v12_0425.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_cerdo_v07_0275.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_cerdo_v13_0235.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_oveja_s2v07_0095.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_oveja_s2v09_0085.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_oveja_s2v18_0295.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_perro_s2v00_0095.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_perro_v11_0235.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_perro_v15_0285.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "vaca_vaca_s2v13_0087.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "vaca_vaca_s2v14_0187.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "vaca_vaca_v16_0212.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "vaca_vaca_v16_0227.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    }
+   ]
+  },
+  "escena_nueva": {
+   "map50": 0.776,
+   "map75": 0.685,
+   "map": 0.585,
+   "ap_5095_por_clase": {
+    "vaca": 0.829,
+    "otro_animal": 0.341
+   },
+   "conteo_por_clase": {
+    "vaca": {
+     "reales": 20,
+     "aciertos": 19,
+     "fp": 2,
+     "no_detectados": 1
+    },
+    "otro_animal": {
+     "reales": 24,
+     "aciertos": 4,
+     "fp": 0,
+     "no_detectados": 20
+    }
+   },
+   "reales": 44,
+   "aciertos": 23,
+   "fp": 2,
+   "no_detectados": 21,
+   "pct_detectados": 52.3,
+   "precision": 92.0,
+   "por_imagen": [
+    {
+     "imagen": "mixta_escena_valv21_0025.jpg",
+     "reales": 4,
+     "aciertos": 2,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "imagen": "mixta_escena_valv21_0145.jpg",
+     "reales": 4,
+     "aciertos": 2,
+     "fp": 1,
+     "fn": 2
+    },
+    {
+     "imagen": "mixta_escena_valv21_0225.jpg",
+     "reales": 4,
+     "aciertos": 2,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "imagen": "mixta_escena_valv21_0365.jpg",
+     "reales": 4,
+     "aciertos": 2,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "imagen": "mixta_escena_valv21_0435.jpg",
+     "reales": 4,
+     "aciertos": 1,
+     "fp": 1,
+     "fn": 3
+    },
+    {
+     "imagen": "mixta_escena_valv21_0495.jpg",
+     "reales": 4,
+     "aciertos": 3,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "imagen": "mixta_escena_valv21_0575.jpg",
+     "reales": 4,
+     "aciertos": 3,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "imagen": "mixta_escena_valv21_0645.jpg",
+     "reales": 4,
+     "aciertos": 2,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "imagen": "mixta_escena_valv21_0785.jpg",
+     "reales": 6,
+     "aciertos": 3,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "imagen": "mixta_escena_valv21_0865.jpg",
+     "reales": 6,
+     "aciertos": 3,
+     "fp": 0,
+     "fn": 3
+    }
+   ]
+  },
+  "ms_gpu": 21.3,
+  "ms_cpu_4hilos": 62.8
+ },
+ "Faster R-CNN": {
+  "parametros_M": 41.36,
+  "pesos_MB": 165.7,
+  "prueba": {
+   "map50": 0.903,
+   "map75": 0.835,
+   "map": 0.66,
+   "ap_5095_por_clase": {
+    "vaca": 0.705,
+    "otro_animal": 0.615
+   },
+   "conteo_por_clase": {
+    "vaca": {
+     "reales": 14,
+     "aciertos": 13,
+     "fp": 3,
+     "no_detectados": 1
+    },
+    "otro_animal": {
+     "reales": 31,
+     "aciertos": 27,
+     "fp": 8,
+     "no_detectados": 4
+    }
+   },
+   "reales": 45,
+   "aciertos": 40,
+   "fp": 11,
+   "no_detectados": 5,
+   "pct_detectados": 88.9,
+   "precision": 78.4,
+   "por_imagen": [
+    {
+     "imagen": "foto_f12.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 1,
+     "fn": 0
+    },
+    {
+     "imagen": "foto_f18.jpg",
+     "reales": 2,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "imagen": "foto_f22.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 3,
+     "fn": 0
+    },
+    {
+     "imagen": "foto_f29.jpg",
+     "reales": 2,
+     "aciertos": 2,
+     "fp": 1,
+     "fn": 0
+    },
+    {
+     "imagen": "foto_f34.jpg",
+     "reales": 4,
+     "aciertos": 3,
+     "fp": 2,
+     "fn": 1
+    },
+    {
+     "imagen": "foto_f42.jpg",
+     "reales": 2,
+     "aciertos": 2,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "foto_f49.jpg",
+     "reales": 2,
+     "aciertos": 2,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "foto_f51.jpg",
+     "reales": 3,
+     "aciertos": 2,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "imagen": "foto_f52.jpg",
+     "reales": 2,
+     "aciertos": 2,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "foto_f55.jpg",
+     "reales": 2,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "imagen": "foto_f56.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 2,
+     "fn": 0
+    },
+    {
+     "imagen": "mixta_escena_s2v16_0985.jpg",
+     "reales": 6,
+     "aciertos": 5,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "imagen": "mixta_escena_s2v20_0305.jpg",
+     "reales": 2,
+     "aciertos": 2,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "mixta_escena_s2v20_0835.jpg",
+     "reales": 2,
+     "aciertos": 2,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_caballo_v12_0425.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_cerdo_v07_0275.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_cerdo_v13_0235.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_oveja_s2v07_0095.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_oveja_s2v09_0085.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 1,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_oveja_s2v18_0295.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 1,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_perro_s2v00_0095.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_perro_v11_0235.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_perro_v15_0285.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "vaca_vaca_s2v13_0087.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "vaca_vaca_s2v14_0187.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "vaca_vaca_v16_0212.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "vaca_vaca_v16_0227.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    }
+   ]
+  },
+  "escena_nueva": {
+   "map50": 0.79,
+   "map75": 0.547,
+   "map": 0.462,
+   "ap_5095_por_clase": {
+    "vaca": 0.663,
+    "otro_animal": 0.261
+   },
+   "conteo_por_clase": {
+    "vaca": {
+     "reales": 20,
+     "aciertos": 20,
+     "fp": 5,
+     "no_detectados": 0
+    },
+    "otro_animal": {
+     "reales": 24,
+     "aciertos": 16,
+     "fp": 13,
+     "no_detectados": 8
+    }
+   },
+   "reales": 44,
+   "aciertos": 36,
+   "fp": 18,
+   "no_detectados": 8,
+   "pct_detectados": 81.8,
+   "precision": 66.7,
+   "por_imagen": [
+    {
+     "imagen": "mixta_escena_valv21_0025.jpg",
+     "reales": 4,
+     "aciertos": 2,
+     "fp": 3,
+     "fn": 2
+    },
+    {
+     "imagen": "mixta_escena_valv21_0145.jpg",
+     "reales": 4,
+     "aciertos": 3,
+     "fp": 2,
+     "fn": 1
+    },
+    {
+     "imagen": "mixta_escena_valv21_0225.jpg",
+     "reales": 4,
+     "aciertos": 3,
+     "fp": 2,
+     "fn": 1
+    },
+    {
+     "imagen": "mixta_escena_valv21_0365.jpg",
+     "reales": 4,
+     "aciertos": 3,
+     "fp": 2,
+     "fn": 1
+    },
+    {
+     "imagen": "mixta_escena_valv21_0435.jpg",
+     "reales": 4,
+     "aciertos": 4,
+     "fp": 1,
+     "fn": 0
+    },
+    {
+     "imagen": "mixta_escena_valv21_0495.jpg",
+     "reales": 4,
+     "aciertos": 4,
+     "fp": 1,
+     "fn": 0
+    },
+    {
+     "imagen": "mixta_escena_valv21_0575.jpg",
+     "reales": 4,
+     "aciertos": 4,
+     "fp": 1,
+     "fn": 0
+    },
+    {
+     "imagen": "mixta_escena_valv21_0645.jpg",
+     "reales": 4,
+     "aciertos": 4,
+     "fp": 2,
+     "fn": 0
+    },
+    {
+     "imagen": "mixta_escena_valv21_0785.jpg",
+     "reales": 6,
+     "aciertos": 5,
+     "fp": 2,
+     "fn": 1
+    },
+    {
+     "imagen": "mixta_escena_valv21_0865.jpg",
+     "reales": 6,
+     "aciertos": 4,
+     "fp": 2,
+     "fn": 2
+    }
+   ]
+  },
+  "ms_gpu": 90.8,
+  "ms_cpu_4hilos": 3118.8
+ },
+ "Mask R-CNN": {
+  "parametros_M": 43.98,
+  "pesos_MB": 176.2,
+  "prueba": {
+   "map50": 0.936,
+   "map75": 0.929,
+   "map": 0.765,
+   "ap_5095_por_clase": {
+    "vaca": 0.818,
+    "otro_animal": 0.713
+   },
+   "conteo_por_clase": {
+    "vaca": {
+     "reales": 14,
+     "aciertos": 14,
+     "fp": 1,
+     "no_detectados": 0
+    },
+    "otro_animal": {
+     "reales": 31,
+     "aciertos": 27,
+     "fp": 5,
+     "no_detectados": 4
+    }
+   },
+   "reales": 45,
+   "aciertos": 41,
+   "fp": 6,
+   "no_detectados": 4,
+   "pct_detectados": 91.1,
+   "precision": 87.2,
+   "por_imagen": [
+    {
+     "imagen": "foto_f12.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 2,
+     "fn": 0
+    },
+    {
+     "imagen": "foto_f18.jpg",
+     "reales": 2,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "imagen": "foto_f22.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 2,
+     "fn": 0
+    },
+    {
+     "imagen": "foto_f29.jpg",
+     "reales": 2,
+     "aciertos": 2,
+     "fp": 1,
+     "fn": 0
+    },
+    {
+     "imagen": "foto_f34.jpg",
+     "reales": 4,
+     "aciertos": 4,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "foto_f42.jpg",
+     "reales": 2,
+     "aciertos": 2,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "foto_f49.jpg",
+     "reales": 2,
+     "aciertos": 2,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "foto_f51.jpg",
+     "reales": 3,
+     "aciertos": 2,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "imagen": "foto_f52.jpg",
+     "reales": 2,
+     "aciertos": 2,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "foto_f55.jpg",
+     "reales": 2,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "imagen": "foto_f56.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "mixta_escena_s2v16_0985.jpg",
+     "reales": 6,
+     "aciertos": 5,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "imagen": "mixta_escena_s2v20_0305.jpg",
+     "reales": 2,
+     "aciertos": 2,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "mixta_escena_s2v20_0835.jpg",
+     "reales": 2,
+     "aciertos": 2,
+     "fp": 1,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_caballo_v12_0425.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_cerdo_v07_0275.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_cerdo_v13_0235.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_oveja_s2v07_0095.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_oveja_s2v09_0085.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_oveja_s2v18_0295.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_perro_s2v00_0095.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_perro_v11_0235.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "otro_perro_v15_0285.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "vaca_vaca_s2v13_0087.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "vaca_vaca_s2v14_0187.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "vaca_vaca_v16_0212.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "vaca_vaca_v16_0227.jpg",
+     "reales": 1,
+     "aciertos": 1,
+     "fp": 0,
+     "fn": 0
+    }
+   ]
+  },
+  "escena_nueva": {
+   "map50": 0.9,
+   "map75": 0.761,
+   "map": 0.651,
+   "ap_5095_por_clase": {
+    "vaca": 0.825,
+    "otro_animal": 0.477
+   },
+   "conteo_por_clase": {
+    "vaca": {
+     "reales": 20,
+     "aciertos": 20,
+     "fp": 7,
+     "no_detectados": 0
+    },
+    "otro_animal": {
+     "reales": 24,
+     "aciertos": 17,
+     "fp": 2,
+     "no_detectados": 7
+    }
+   },
+   "reales": 44,
+   "aciertos": 37,
+   "fp": 9,
+   "no_detectados": 7,
+   "pct_detectados": 84.1,
+   "precision": 80.4,
+   "por_imagen": [
+    {
+     "imagen": "mixta_escena_valv21_0025.jpg",
+     "reales": 4,
+     "aciertos": 4,
+     "fp": 2,
+     "fn": 0
+    },
+    {
+     "imagen": "mixta_escena_valv21_0145.jpg",
+     "reales": 4,
+     "aciertos": 4,
+     "fp": 1,
+     "fn": 0
+    },
+    {
+     "imagen": "mixta_escena_valv21_0225.jpg",
+     "reales": 4,
+     "aciertos": 4,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "mixta_escena_valv21_0365.jpg",
+     "reales": 4,
+     "aciertos": 4,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "imagen": "mixta_escena_valv21_0435.jpg",
+     "reales": 4,
+     "aciertos": 3,
+     "fp": 1,
+     "fn": 1
+    },
+    {
+     "imagen": "mixta_escena_valv21_0495.jpg",
+     "reales": 4,
+     "aciertos": 3,
+     "fp": 1,
+     "fn": 1
+    },
+    {
+     "imagen": "mixta_escena_valv21_0575.jpg",
+     "reales": 4,
+     "aciertos": 3,
+     "fp": 1,
+     "fn": 1
+    },
+    {
+     "imagen": "mixta_escena_valv21_0645.jpg",
+     "reales": 4,
+     "aciertos": 4,
+     "fp": 1,
+     "fn": 0
+    },
+    {
+     "imagen": "mixta_escena_valv21_0785.jpg",
+     "reales": 6,
+     "aciertos": 4,
+     "fp": 1,
+     "fn": 2
+    },
+    {
+     "imagen": "mixta_escena_valv21_0865.jpg",
+     "reales": 6,
+     "aciertos": 4,
+     "fp": 1,
+     "fn": 2
+    }
+   ]
+  },
+  "ms_gpu": 116.1,
+  "ms_cpu_4hilos": 3599.6
+ }
+}

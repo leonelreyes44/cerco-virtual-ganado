@@ -1,0 +1,10 @@
+# Datos y pesos grandes: van en el release v1.0 (datos_lab_deteccion.zip)
+lab_deteccion/
+datos.zip
+datos_yolo/
+# Pesos base (Ultralytics los descarga) y copias de entrenamiento
+yolo11n.pt
+modelos/yolo11n.pt
+modelos/yolo11n_cerco/weights/
+__pycache__/
+.ipynb_checkpoints/
