@@ -8,3 +8,5 @@ modelos/yolo11n.pt
 modelos/yolo11n_cerco/weights/
 __pycache__/
 .ipynb_checkpoints/
+# Material de la sustentación (no va al repositorio)
+presentacion/
