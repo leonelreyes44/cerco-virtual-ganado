@@ -87,16 +87,17 @@ print("PyTorch", torch.__version__, "| torchvision", torchvision.__version__, "|
 #
 # El sistema tiene dos partes:
 #
-# * **Entrenamiento (offline, Colab con GPU):** dataset propio → anotación → ajuste fino y evaluación del detector → archivo de pesos, que se copia una vez al dispositivo.
-# * **Inferencia en el borde (Raspberry Pi con cámara fija):**
+# * **Entrenamiento (offline, una vez, con GPU):** dataset propio → preparación y partición → ajuste fino y evaluación del detector → archivo de pesos de 5,5 MB, que se copia una vez al dispositivo. La zona permitida es un polígono que se dibuja una vez sobre la imagen de la cámara.
+# * **Inferencia en el borde (Raspberry Pi con cámara fija), cuadro a cuadro:**
 #
 # | Bloque | Qué hace | En este notebook |
 # |---|---|---|
 # | 01 Datos | Frame RGB de la cámara fija | Video `mi_video.mp4` de la maqueta |
 # | 02 Preproceso | Redimensionar a 640 y normalizar (lo hace YOLO internamente) | `model.predict(imgsz=640)` |
-# | 03 Inferencia | YOLO11n con pesos propios → clase, caja `[x1, y1, x2, y2]` y confianza | Secciones 6 y 8 |
-# | 04 Posproceso | Umbral de confianza 0,5, filtro de clase (solo `vaca`) y **regla de zona**: el centro inferior de la caja (las patas) dentro o fuera del polígono | Sección 8 |
-# | 05 Integración | Telemetría JSON por segundo (conteo, dentro, fuera, alerta) hacia un broker MQTT y un aplicativo web | Simulada en `telemetria.jsonl` |
+# | 03 Detector | YOLO11n con pesos propios → clase, caja `[x1, y1, x2, y2]` y confianza | Secciones 6 y 8 |
+# | 04 Posproceso | Umbral de confianza 0,5, filtro de clase (solo `vaca`) y punto de apoyo: el centro inferior de la caja (las patas) | Sección 8 |
+# | 05 Regla de zona y alerta | `cv2.pointPolygonTest` decide si el punto está dentro del polígono; alerta si una vaca lleva 5 cuadros seguidos fuera | Sección 8 |
+# | 06 Integración | Video anotado y telemetría JSON por segundo (conteo, dentro, fuera, alerta) hacia un broker MQTT y un aplicativo web | Simulada en `telemetria.jsonl` |
 #
 # Las seis fases del proyecto siguen este orden: recolección (sección 3), preparación (4), selección de modelos (5), implementación y entrenamiento (6), evaluación (7) e interpretación y aplicación (8).
 

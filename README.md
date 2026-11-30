@@ -16,15 +16,9 @@ En el Valle del Cauca se registraron 1.438 casos de hurto de ganado entre 2010 y
 
 ## Pipeline
 
-```mermaid
-flowchart LR
-    A[Cámara fija<br/>frame RGB] --> B[Preproceso<br/>640 px]
-    B --> C[YOLO11n<br/>vaca / otro_animal]
-    C --> D[Posproceso<br/>solo vaca, conf ≥ 0,5<br/>punto de apoyo = centro inferior]
-    D --> E[Regla de zona<br/>pointPolygonTest]
-    E --> F[Decisión<br/>alerta si fuera 5 cuadros seguidos]
-    F --> G[Salida<br/>video anotado + JSON por segundo<br/>MQTT → aplicativo]
-```
+![Pipeline del cerco virtual](figuras/pipeline_cerco_virtual.png)
+
+A la izquierda está lo que corre cuadro a cuadro junto a la cámara; a la derecha, el entrenamiento, que se hace una sola vez y entrega los pesos. El diagrama se genera con `dibujar_pipeline.py`.
 
 ## Datos
 
@@ -72,6 +66,7 @@ Los tres detectores están preentrenados en COCO y ajustados con el dataset prop
 | `resultados/` | Comparación (`comparacion.json`), video de la demo y telemetría (`telemetria.jsonl`) |
 | `resumen_resultados.md` | Tablas y lectura de los resultados |
 | `notebook_fuente.py`, `armar_notebook.py` | Fuente del notebook en formato *percent* y el script que lo arma |
+| `dibujar_pipeline.py`, `figuras/` | Script y figura del diagrama del pipeline |
 
 Los datos y los pesos de Faster y Mask R-CNN pesan unos 330 MB. Superan el límite de GitHub, así que están en el [release v1.0](https://github.com/leonelreyes44/cerco-virtual-ganado/releases/tag/v1.0) como `datos_lab_deteccion.zip`. El notebook los descarga solo.
 
