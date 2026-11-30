@@ -51,6 +51,13 @@ Los tres detectores están preentrenados en COCO y ajustados con el dataset prop
 
 **Su debilidad es la clase distractora:** en la escena nueva detecta solo 4 de 24 `otro_animal`. Para el cerco eso pesa poco, porque un animal que no se detecta no genera alarma.
 
+**Reproducibilidad.** Las cifras de arriba son de la ejecución de referencia, en una RTX 4060 local. El notebook también se ejecutó completo en Colab con una T4 el 2026-11-30, sin errores y en unos 5 minutos. Allí YOLO11n, reentrenado con la misma semilla, dio:
+
+* en prueba, mAP@0.5 de 0,928 y 40/45 aciertos con 3 FP;
+* en la escena nueva, 25/44 aciertos con 1 FP y 20/20 vacas con 1 falsa vaca.
+
+Las cifras cambian porque algunas operaciones de cuDNN no son deterministas. La escena nueva tiene solo 10 imágenes, así que su mAP varía bastante entre ejecuciones. Los R-CNN no se reentrenan y dan las mismas cifras.
+
 ## Estructura
 
 | Archivo | Qué hace |
