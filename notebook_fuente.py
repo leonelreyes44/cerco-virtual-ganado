@@ -11,13 +11,15 @@
 #
 # Proponemos un **cerco virtual**: una cámara fija observa el corral, un detector de objetos ubica cada vaca y una regla geométrica decide si sus patas están dentro o fuera de una zona permitida dibujada sobre la imagen. Si una vaca permanece fuera, el sistema emite una alerta y publica telemetría (conteo, vacas dentro y fuera) para un aplicativo remoto.
 #
-# Construimos un dataset propio de **182 imágenes y 406 objetos** (`vaca` y `otro_animal`) con figuras a escala fotografiadas desde arriba, anotado con polígonos. Comparamos tres detectores preentrenados y ajustados con esos datos (**YOLO11n**, **Faster R-CNN** y **Mask R-CNN**) sobre la misma partición y sobre una escena nueva. Elegimos **YOLO11n**: en la clase vaca iguala o supera a los R-CNN, con menos falsas alarmas, y es unas **50 veces más rápido en CPU** y unas 30 veces más liviano, lo que lo hace viable en un sistema embebido como la Raspberry Pi. El notebook termina con el sistema completo funcionando sobre un video: detección, regla de zona, alerta y telemetría.
+# Construimos un dataset propio de **182 imágenes y 406 objetos** (`vaca` y `otro_animal`) con figuras a escala fotografiadas desde arriba, anotado con polígonos. Comparamos tres detectores preentrenados y ajustados con esos datos (**YOLO11n**, **Faster R-CNN** y **Mask R-CNN**) sobre la misma partición y sobre una escena nueva. Elegimos **YOLO11n**: en la clase vaca iguala o supera a los R-CNN, con menos falsas alarmas, y es unas **50 veces más rápido en CPU** y unas 30 veces más liviano, lo que lo hace viable en un sistema embebido como la Raspberry Pi. El notebook muestra el sistema completo funcionando sobre un video: detección, regla de zona, alerta y telemetría.
+#
+# Al probar el cerco en videos nuevos vimos que el modelo contaba como vaca a otros animales del corral. Por eso hicimos una segunda iteración (**modelo v2**): agregamos al entrenamiento **50 imágenes generadas con IA**, anotadas con cajas y revisadas a mano, sin tocar la validación ni la prueba reales. v2 mejora el mAP@0.5 en la prueba real (0,926 → 0,951) y en la escena nueva (0,776 → 0,866), y cuenta bien las vacas en los videos generados; a cambio, en la escena nueva confunde una oveja echada con una vaca en 4 de 24 distractores.
 #
 # ## Cómo ejecutar este notebook
 #
 # 1. En Colab: *Entorno de ejecución → Cambiar tipo de entorno → GPU (T4)*.
 # 2. *Ejecutar todas*. La primera celda instala Ultralytics y descarga del *release* del repositorio el paquete `datos_lab_deteccion.zip` (unos 330 MB): `dataset/` (imágenes y `anotaciones.json`), `validacion/` (escena nueva), `modelos/` (`faster.pth` y `mask.pth` del laboratorio 2) y el video `mi_video.mp4`. Los pesos de los R-CNN superan el límite de 100 MB por archivo de GitHub, por eso no están en el código.
-# 3. El entrenamiento de YOLO tarda unos 6 a 8 minutos en una T4.
+# 3. El entrenamiento de YOLO tarda unos 6 a 8 minutos en una T4, y se hace dos veces (v1 en la sección 6, v2 en la sección 9). La sección 9 descarga además `datos_sinteticos.zip` (unos 26 MB): las imágenes generadas con sus etiquetas y dos videos generados con IA.
 #
 # Fuera de Colab, descomprime el paquete en una carpeta `lab_deteccion/` junto al notebook, o ajusta `BASE`.
 
@@ -272,12 +274,12 @@ from torchvision.transforms.functional import pil_to_tensor
 
 ETIQUETAS = ["fondo", "vaca", "otro_animal"]       # torchvision: 1 = vaca, 2 = otro_animal
 
-def leer_conjunto(particion):
-    datos = []
-    for ruta in sorted(pathlib.Path(f"{DIR_YOLO}/images/{particion}").iterdir()):
+def leer_conjunto(particion, base=None):
+    base, datos = base or DIR_YOLO, []
+    for ruta in sorted(pathlib.Path(f"{base}/images/{particion}").iterdir()):
         img = Image.open(ruta).convert("RGB"); W, H = img.size
         cajas, etiquetas = [], []
-        for linea in pathlib.Path(f"{DIR_YOLO}/labels/{particion}/{ruta.stem}.txt").read_text().split("\n"):
+        for linea in pathlib.Path(f"{base}/labels/{particion}/{ruta.stem}.txt").read_text().split("\n"):
             if linea.strip():
                 c, xc, yc, w, h = map(float, linea.split())
                 cajas.append([(xc - w/2) * W, (yc - h/2) * H, (xc + w/2) * W, (yc + h/2) * H]); etiquetas.append(int(c) + 1)
@@ -475,10 +477,10 @@ ZONA = [(0.10, 0.18), (0.60, 0.18), (0.60, 0.97), (0.04, 0.97)]     # zona permi
 UMBRAL, N_CUADROS = 0.5, 5
 VERDE, ROJO, GRIS = (60, 200, 60), (40, 40, 230), (170, 170, 170)
 
-def cerco_virtual(pesos, entrada, salida, telemetria, ancho_max=960):
+def cerco_virtual(pesos, entrada, salida, telemetria, zona_norm=ZONA, ancho_max=960):
     modelo = YOLO(pesos)
     cap = cv2.VideoCapture(entrada); fps = cap.get(cv2.CAP_PROP_FPS) or 25
-    escritor = zona = None; racha, n, t_modelo, mensajes, muestras = 0, 0, 0.0, [], []
+    escritor = zona = None; racha, n, t_modelo, mensajes, muestras, serie = 0, 0, 0.0, [], [], []
     while True:
         ok, cuadro = cap.read()
         if not ok: break
@@ -486,7 +488,7 @@ def cerco_virtual(pesos, entrada, salida, telemetria, ancho_max=960):
         if ancho > ancho_max:
             cuadro = cv2.resize(cuadro, (ancho_max, int(alto * ancho_max / ancho))); alto, ancho = cuadro.shape[:2]
         if zona is None:
-            zona = np.array([[int(x * ancho), int(y * alto)] for x, y in ZONA], np.int32)
+            zona = np.array([[int(x * ancho), int(y * alto)] for x, y in zona_norm], np.int32)
             escritor = cv2.VideoWriter(salida, cv2.VideoWriter_fourcc(*"mp4v"), fps, (ancho, alto))
         t0 = time.perf_counter()
         r = modelo.predict(cuadro, conf=UMBRAL, imgsz=640, verbose=False)[0]
@@ -515,7 +517,7 @@ def cerco_virtual(pesos, entrada, salida, telemetria, ancho_max=960):
             cv2.rectangle(cuadro, (0, alto - 40), (ancho, alto), ROJO, -1)
             cv2.putText(cuadro, "ALERTA: vaca fuera de la zona permitida", (10, alto - 13),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
-        escritor.write(cuadro)
+        escritor.write(cuadro); serie.append((n / fps, vacas, fuera, alerta))
         if n % max(1, round(fps)) == 0:
             mensajes.append({"t_s": round(n / fps, 1), "vacas": vacas, "dentro": vacas - fuera, "fuera": fuera, "alerta": bool(alerta)})
         if n in (10, 300, 590): muestras.append(cv2.cvtColor(cuadro, cv2.COLOR_BGR2RGB))
@@ -523,9 +525,9 @@ def cerco_virtual(pesos, entrada, salida, telemetria, ancho_max=960):
     cap.release(); escritor.release()
     pathlib.Path(telemetria).write_text("\n".join(json.dumps(m) for m in mensajes) + "\n")
     print(f"{n} cuadros | modelo: {1000 * t_modelo / n:.1f} ms por cuadro en {DISPOSITIVO} | {len(mensajes)} mensajes de telemetría")
-    return mensajes, muestras
+    return mensajes, muestras, pd.DataFrame(serie, columns=["t_s", "vacas", "fuera", "alerta"])
 
-mensajes, muestras = cerco_virtual(PESOS_YOLO, VIDEO, f"{DIR_RESULTADOS}/demo_cerco_virtual.mp4", f"{DIR_RESULTADOS}/telemetria.jsonl")
+mensajes, muestras, _ = cerco_virtual(PESOS_YOLO, VIDEO, f"{DIR_RESULTADOS}/demo_cerco_virtual.mp4", f"{DIR_RESULTADOS}/telemetria.jsonl")
 fig, ejes = plt.subplots(1, len(muestras), figsize=(7 * len(muestras), 4.5))
 for eje, m in zip(np.atleast_1d(ejes), muestras):
     eje.imshow(m); eje.axis("off")
@@ -548,27 +550,207 @@ plt.tight_layout(); plt.show()
 # **Errores observados en la demo.** En algunos cuadros la oveja blanca se detecta como vaca (el conteo sube de 2 a 3) y el pasto del borde aparece como `otro_animal`. Son confusiones de color y forma esperables con solo dos modelos de vaca en el dataset.
 
 # %% [markdown]
-# # 9. Discusión, limitaciones y trabajo futuro
+# # 9. Segunda iteración: refuerzo del dataset con imágenes sintéticas (modelo v2)
+#
+# **Diagnóstico.** Probamos el cerco en videos que el modelo no había visto, entre ellos dos videos generados con IA (Gemini) a partir de tomas de nuestro corral. El modelo v1 **contaba de más**: tomaba por vaca a otros animales del corral (oveja, caballo, cerdo) y el conteo subía de 3 a 5 o 6. Es el mismo error de la demo anterior y el que más importa para el cerco, porque produce falsas alarmas.
+#
+# **Decisión.** No podíamos tomar más fotos de las figuras, así que reforzamos el entrenamiento con **imágenes generadas con IA**: corrales vistos desde arriba con vacas Holstein (de pie y echadas) y los mismos distractores, hechas con dos generadores de imagen.
+#
+# **Anotación.** El mismo flujo semiautomático de la sección 4, pero solo con cajas: LocateAnything-3B propuso cajas y clases (`cow` → `vaca`; `horse`, `dog`, `chicken`, `pig`, `sheep` y `goat` → `otro_animal`) y revisamos cada imagen.
+# * De 65 imágenes, corregimos la clase en 7: sobre todo vacas Holstein echadas que el modelo llamó perro, cabra o cerdo, y un cerdo y una oveja marcados como vaca.
+# * En otras 2 agregamos cajas que faltaban, y descartamos 3 imágenes con una sola caja para dos vacas.
+# * Quedan **62 imágenes con 93 vacas y 293 otros animales**.
+#
+# **Diseño del experimento, para que la comparación sea justa:**
+# * Las sintéticas entran **solo a entrenamiento**: 50 imágenes, y el entrenamiento pasa de 128 a 178. Validación, prueba y escena nueva son las mismas imágenes reales de antes.
+# * Otras 12 sintéticas (20 %, semilla 42) se apartan como **prueba sintética**, para medir si el modelo aprendió lo que se le quiso enseñar.
+# * Mismos hiperparámetros, misma semilla y entrenamiento determinista. Reentrenar v1 sin sintéticas en la misma GPU dio exactamente las mismas cifras, así que la diferencia entre v1 y v2 viene de los datos y no del azar.
+# * Agregamos una métrica: **distractores tomados como vaca**, es decir, objetos reales `otro_animal` cubiertos (IoU ≥ 0,5) por una predicción `vaca` con confianza ≥ 0,5. Es la falsa alarma del cerco.
+#
+# Faster R-CNN y Mask R-CNN no se reentrenaron: la comparación de la sección 7 sigue siendo sobre los datos originales.
+
+# %%
+URL_SINT = ("https://github.com/leonelreyes44/cerco-virtual-ganado/releases/download/"
+            "v1.0/datos_sinteticos.zip")
+DIR_SINT = f"{TRABAJO}/sinteticas"
+if not os.path.isfile(f"{DIR_SINT}/particion.json"):
+    import urllib.request, zipfile
+    print("Descargando", URL_SINT)
+    urllib.request.urlretrieve(URL_SINT, f"{TRABAJO}/sinteticas.zip")
+    with zipfile.ZipFile(f"{TRABAJO}/sinteticas.zip") as z:
+        z.extractall(DIR_SINT)
+    os.remove(f"{TRABAJO}/sinteticas.zip")
+
+# Dataset v2: copia del dataset YOLO real + sintéticas en train y en una partición aparte de prueba
+particion_sint = json.load(open(f"{DIR_SINT}/particion.json", encoding="utf-8"))
+DIR_YOLO_V2 = f"{TRABAJO}/datos_yolo_v2"
+shutil.copytree(DIR_YOLO, DIR_YOLO_V2, dirs_exist_ok=True)
+for part in ("train", "prueba_sintetica"):
+    for sub in ("images", "labels"): os.makedirs(f"{DIR_YOLO_V2}/{sub}/{part}", exist_ok=True)
+    for nombre, _ in particion_sint[part]:
+        shutil.copyfile(f"{DIR_SINT}/images/{nombre}.jpg", f"{DIR_YOLO_V2}/images/{part}/{nombre}.jpg")
+        shutil.copyfile(f"{DIR_SINT}/labels/{nombre}.txt", f"{DIR_YOLO_V2}/labels/{part}/{nombre}.txt")
+pathlib.Path(f"{DIR_YOLO_V2}/datos.yaml").write_text(
+    f"path: {DIR_YOLO_V2}\ntrain: images/train\nval: images/val\ntest: images/test\n"
+    "names:\n  0: vaca\n  1: otro_animal\n", encoding="utf-8")
+print("Imágenes por partición (v2):",
+      {p: len(os.listdir(f"{DIR_YOLO_V2}/images/{p}")) for p in ("train", "val", "test", "escena_nueva", "prueba_sintetica")})
+
+fig, ejes = plt.subplots(1, 4, figsize=(20, 4.6))
+for eje, (nombre, original) in zip(ejes, particion_sint["train"][::12]):
+    img = np.array(Image.open(f"{DIR_SINT}/images/{nombre}.jpg").convert("RGB")); H, W = img.shape[:2]
+    for linea in pathlib.Path(f"{DIR_SINT}/labels/{nombre}.txt").read_text().split("\n"):
+        if not linea.strip(): continue
+        c, xc, yc, w, h = map(float, linea.split())
+        color = (60, 200, 60) if c == 0 else (230, 140, 40)
+        cv2.rectangle(img, (int((xc - w/2) * W), int((yc - h/2) * H)), (int((xc + w/2) * W), int((yc + h/2) * H)), color, 4)
+    eje.imshow(img); eje.axis("off"); eje.set_title(nombre, fontsize=10)
+plt.suptitle("Imágenes sintéticas con sus cajas revisadas (verde: vaca, naranja: otro animal)"); plt.tight_layout(); plt.show()
+
+# %%
+inicio = time.time()
+modelo_v2 = YOLO("yolo11n.pt")
+modelo_v2.train(data=f"{DIR_YOLO_V2}/datos.yaml", epochs=60, imgsz=640, batch=16, seed=42, deterministic=True,
+                patience=25, project=f"{TRABAJO}/modelos_v2", name="yolo11n_cerco", exist_ok=True,
+                workers=2, plots=True, verbose=False)
+print(f"Tiempo de entrenamiento v2: {time.time() - inicio:.0f} s")
+PESOS_V2 = f"{TRABAJO}/modelos_v2/yolo11n_cerco/weights/best.pt"
+
+# %%
+def distractores_como_vaca(datos, preds):
+    """Objetos reales `otro_animal` cubiertos (IoU >= 0,5) por una predicción `vaca` con confianza >= 0,5."""
+    total = confundidos = 0
+    for d, p in zip(datos, preds):
+        k = (p["scores"] >= 0.5) & (p["labels"] == 1)
+        reales = d["boxes"][d["labels"] == 2]; total += len(reales)
+        if len(reales) and k.any():
+            confundidos += int((box_iou(reales, p["boxes"][k]).max(dim=1).values >= 0.5).sum())
+    return confundidos, total
+
+conjuntos_v2 = {"prueba": conjuntos["prueba"], "escena nueva": conjuntos["escena nueva"],
+                "prueba sintética": leer_conjunto("prueba_sintetica", DIR_YOLO_V2)}
+versiones = {"v1": Detector("v1", YOLO(PESOS_YOLO), True, PESOS_YOLO).a(DISPOSITIVO),
+             "v2": Detector("v2", YOLO(PESOS_V2), True, PESOS_V2).a(DISPOSITIVO)}
+res_v = {nv: {c: evaluar(det, datos) for c, datos in conjuntos_v2.items()} for nv, det in versiones.items()}
+
+filas = []
+for c, datos in conjuntos_v2.items():
+    for nv in versiones:
+        r, v = res_v[nv][c], res_v[nv][c]["vaca"]
+        conf, tot = distractores_como_vaca(datos, r["preds"]); r["distractores"] = conf
+        filas.append({"conjunto": c, "modelo": nv, "mAP@0.5": round(r["mAP@0.5"], 3), "mAP@[.5:.95]": round(r["mAP@[.5:.95]"], 3),
+                      "aciertos / FP": f"{r['aciertos']}/{r['reales']} · {r['FP']} FP",
+                      "vacas detectadas": f"{v[1]}/{v[0]}", "falsas vacas": int(v[2]),
+                      "distractores como vaca": f"{conf}/{tot}"})
+tabla_v1_v2 = pd.DataFrame(filas).set_index(["conjunto", "modelo"])
+pathlib.Path(f"{DIR_RESULTADOS}/comparacion_v1_v2.json").write_text(
+    json.dumps({f"{c} | {m}": f for (c, m), f in tabla_v1_v2.to_dict("index").items()}, indent=1, ensure_ascii=False), encoding="utf-8")
+tabla_v1_v2
+
+# %%
+fig, ejes = plt.subplots(1, 2, figsize=(14, 4.2))
+x = np.arange(len(conjuntos_v2))
+for k, nv in enumerate(versiones):
+    ejes[0].bar(x + (k - 0.5) * 0.35, [res_v[nv][c]["mAP@0.5"] for c in conjuntos_v2], 0.35, label=nv)
+    ejes[1].bar(x + (k - 0.5) * 0.35, [res_v[nv][c]["distractores"] for c in conjuntos_v2], 0.35, label=nv)
+ejes[0].set_xticks(x, list(conjuntos_v2)); ejes[0].set_ylim(0, 1.05); ejes[0].set_title("mAP@0.5"); ejes[0].legend()
+ejes[1].set_xticks(x, list(conjuntos_v2)); ejes[1].set_title("Distractores tomados como vaca (confianza ≥ 0,5)"); ejes[1].legend()
+plt.tight_layout(); plt.show()
+
+# %% [markdown]
+# **v1 frente a v2 en la escena nueva.** Arriba, la imagen donde v2 gana más aciertos; abajo, una imagen donde v2 toma un distractor por vaca (el error nuevo).
+
+# %%
+def dibujar(d, p):
+    img = np.array(d["img"]).copy()
+    for caja, et, s in zip(p["boxes"], p["labels"], p["scores"]):
+        if s < 0.5: continue
+        x1, y1, x2, y2 = map(int, caja)
+        color = (60, 200, 60) if int(et) == 1 else (230, 140, 40)
+        cv2.rectangle(img, (x1, y1), (x2, y2), color, 5)
+        cv2.putText(img, f"{ETIQUETAS[int(et)]} {s:.2f}", (x1, max(30, y1 - 8)), cv2.FONT_HERSHEY_SIMPLEX, 1.1, color, 3)
+    return img
+
+esc = conjuntos_v2["escena nueva"]
+pred = {nv: res_v[nv]["escena nueva"]["preds"] for nv in versiones}
+ganancia = [contar_aciertos(pred["v2"][i], d)[0] - contar_aciertos(pred["v1"][i], d)[0] for i, d in enumerate(esc)]
+con_error = [i for i, d in enumerate(esc) if distractores_como_vaca([d], [pred["v2"][i]])[0] > 0]
+indices = [int(np.argmax(ganancia))] + con_error[:1]
+fig, ejes = plt.subplots(len(indices), 2, figsize=(9, 6.6 * len(indices)), squeeze=False)
+for fila, i in enumerate(indices):
+    for col, nv in enumerate(versiones):
+        a, fp, _ = contar_aciertos(pred[nv][i], esc[i])
+        ejes[fila, col].imshow(dibujar(esc[i], pred[nv][i])); ejes[fila, col].axis("off")
+        ejes[fila, col].set_title(f"{nv} | {esc[i]['nombre']} | aciertos {a}/{len(esc[i]['labels'])}, FP {fp}", fontsize=10)
+plt.tight_layout(); plt.show()
+
+# %% [markdown]
+# **El cerco con v1 y con v2 en tres videos:** la maqueta de la sección 8 y los dos videos generados con IA. La línea punteada es el número real de vacas a la vista. En el primer video generado hay 3 vacas y, hacia el segundo 3, el generador hace aparecer una cuarta. En el segundo, una vaca sale caminando del corral y, hacia el segundo 8, del cuadro de la cámara.
+
+# %%
+CORRAL_IA = [(0.16, 0.09), (0.64, 0.09), (0.66, 0.43), (0.61, 0.83), (0.09, 0.80)]   # zona: el corral de los videos generados
+VIDEOS = {"maqueta (sección 8)": (VIDEO, ZONA, [(0, 2)]),
+          "generado con IA 1": (f"{DIR_SINT}/videos/gemini_1.mp4", CORRAL_IA, [(0, 3), (2.7, 4)]),
+          "generado con IA 2": (f"{DIR_SINT}/videos/gemini_2.mp4", CORRAL_IA, [(0, 2), (8.3, 1)])}
+series = {}
+for k, (nombre, (ruta, zona, _)) in enumerate(VIDEOS.items()):
+    for nv, pesos in (("v1", PESOS_YOLO), ("v2", PESOS_V2)):
+        _, m, s = cerco_virtual(pesos, ruta, f"{DIR_RESULTADOS}/demo_{nv}_video{k}.mp4",
+                                f"{DIR_RESULTADOS}/telemetria_{nv}_video{k}.jsonl", zona)
+        series[nombre, nv] = (s, m)
+
+fig, ejes = plt.subplots(1, len(VIDEOS), figsize=(6 * len(VIDEOS), 3.8))
+for eje, (nombre, (_, _, reales)) in zip(ejes, VIDEOS.items()):
+    for nv, color in (("v1", "tab:gray"), ("v2", "tab:green")):
+        s = series[nombre, nv][0]
+        eje.step(s["t_s"], s["vacas"], where="post", color=color, label=f"{nv}: vacas detectadas")
+    fin = series[nombre, "v1"][0]["t_s"].max()
+    for j, (t0, n_real) in enumerate(reales):
+        t1 = reales[j + 1][0] if j + 1 < len(reales) else fin
+        eje.hlines(n_real, t0, t1, colors="k", linestyles="dashed", label="vacas reales" if j == 0 else None)
+    eje.set_title(nombre); eje.set_xlabel("tiempo (s)"); eje.set_ylabel("vacas"); eje.legend(fontsize=8)
+plt.tight_layout(); plt.show()
+
+fig, ejes = plt.subplots(1, 2, figsize=(14, 4.5))
+for eje, nv in zip(ejes, ("v1", "v2")):
+    eje.imshow(series["generado con IA 1", nv][1][0]); eje.axis("off"); eje.set_title(f"Video generado con IA 1, modelo {nv}")
+plt.tight_layout(); plt.show()
+
+# %% [markdown]
+# ### Lectura de la segunda iteración
+#
+# * **Lo que se buscaba se logró:** en la prueba sintética v1 tomaba 7 de 64 distractores por vaca y v2 ninguno. En los videos generados con IA, v2 cuenta las vacas que hay (3 y luego 4; 2), mientras v1 contaba 5 o 6 y 3.
+# * **Mejora también en datos reales que no vio:** en la prueba real sube el mAP@0.5 (0,926 → 0,951), acierta 40 de 45 objetos con 1 falso positivo (antes 38 con 3) y detecta las 14 vacas sin ninguna falsa. En la escena nueva el mAP@0.5 pasa de 0,776 a 0,866 y los aciertos de 23 a 31 de 44, porque ahora detecta la mayoría de los distractores.
+# * **El costo:** en la escena nueva, v2 toma por vaca una oveja blanca echada, vista desde arriba, en 4 de 24 distractores (v1 no la detectaba). Una explicación probable: las sintéticas traen muchas vacas Holstein echadas y pocas ovejas echadas, así que el modelo asocia "animal claro echado" con vaca. Además, el mAP@[.5:.95] de la prueba real baja un poco (0,770 → 0,754); una posible causa es que las cajas de LocateAnything quedan menos ajustadas que las que salen de los polígonos revisados.
+# * **Siguiente paso:** generar ovejas y cabras echadas vistas desde arriba, que es exactamente el caso que falla. La prueba sintética no basta para medir generalización: las imágenes vienen de los mismos generadores que las de entrenamiento; por eso las conclusiones se apoyan en la prueba y la escena nueva reales.
+#
+# **Decisión:** el sistema usa **YOLO11n v2**: tiene más aciertos y menos falsas vacas en los datos reales y cuenta bien en los videos, a cambio de un error conocido y acotado.
+
+# %% [markdown]
+# # 10. Discusión, limitaciones y trabajo futuro
 #
 # **Limitaciones.**
 # * **Brecha de dominio:** figuras de juguete en una maqueta, con solo dos modelos de vaca Holstein. Un potrero real tiene otras razas, iluminación cambiante, distancias mayores y oclusiones.
-# * **Dataset pequeño** (128 imágenes de entrenamiento) y **una sola escena nueva** para medir generalización.
+# * **Dataset pequeño:** 128 imágenes reales de entrenamiento (178 con las sintéticas) y **una sola escena nueva** para medir generalización.
+# * **Los datos sintéticos traen sus propios sesgos:** mejoraron el conteo, pero introdujeron la confusión de la oveja echada. Los videos generados con IA también tienen artefactos (una vaca que aparece de la nada), así que sirven para probar, no para medir.
 # * **No se midió en la Raspberry Pi**: el tiempo en CPU de portátil es solo una aproximación.
 # * La telemetría está **simulada** en un archivo; no hay broker MQTT ni aplicativo web en funcionamiento.
 # * La regla de las patas supone cámara cenital u oblicua; con mucha perspectiva habría que mapear la imagen al plano del suelo (homografía).
+# * **La alerta depende de ver la vaca:** si una vaca sale del cuadro de la cámara, deja de contarse como "fuera" y la alerta se apaga. Hace falta comparar el conteo con el número esperado de animales o seguir a cada vaca.
 #
 # **Mejoras y trabajo futuro.**
 # * Capturar video real de potrero (distintas razas, día, noche e infrarrojo) y anotarlo con el mismo flujo semiautomático.
-# * Usar modelos de difusión para generar escenas difíciles (noche, lluvia) como datos adicionales, separándolos siempre de la prueba (lo exploramos en la actividad de difusión del curso).
+# * Seguir generando datos sintéticos dirigidos a los errores que quedan (ovejas y cabras echadas, noche, lluvia), siempre separados de la prueba real.
 # * Exportar YOLO11n a ONNX o NCNN, medir FPS en la Raspberry Pi e integrar MQTT y el aplicativo web.
 # * Agregar seguimiento (por ejemplo ByteTrack) para contar cada vaca una sola vez y saber **cuál** salió.
 # * Reintroducir las clases `persona` y `vehículo` para seguridad del predio.
 
 # %% [markdown]
-# # 10. Conclusiones
+# # 11. Conclusiones
 #
 # * Construimos un pipeline de extremo a extremo para un **cerco virtual con cámara fija**: datos propios anotados, un detector ajustado, una regla de zona, una alerta y telemetría.
 # * La comparación con los mismos datos mostró que **YOLO11n** ofrece, en la clase que importa (vaca), una precisión igual o mejor que Faster R-CNN y Mask R-CNN, con menos falsas alarmas, y es del orden de **50 veces más rápido en CPU** y 30 veces más liviano. Por eso es la elección para un sistema embebido.
+# * Probar el sistema en videos nuevos mostró su error principal: contar otros animales como vacas. Una segunda iteración con **imágenes generadas con IA y revisadas** lo redujo y mejoró las métricas en los datos reales (mAP@0.5 de 0,926 a 0,951 en prueba y de 0,776 a 0,866 en la escena nueva), con un error nuevo y acotado que señala qué datos generar después.
 # * La salida del modelo no se queda en una visualización: decide si cada vaca está dentro o fuera y dispara una alerta útil para el usuario.
 # * El paso siguiente es pasar de la maqueta al potrero: datos reales, medición en la Raspberry Pi e integración con el aplicativo.
 #

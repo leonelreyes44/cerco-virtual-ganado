@@ -73,3 +73,22 @@ Cerco virtual para ganado. Decisión: **YOLO11n** como modelo del sistema, compa
 * La escena nueva es una sola.
 * No se midió en la Raspberry Pi.
 * La telemetría se simula con un archivo JSONL; no hay un broker MQTT real.
+
+## Segunda iteración: modelo v2 con datos sintéticos (2026-11-30)
+
+* **Motivo:** en videos nuevos, entre ellos dos generados con IA, v1 contaba como vaca a otros animales del corral.
+* **Datos:** 62 imágenes generadas con IA, con cajas de LocateAnything-3B revisadas a mano. 50 van a entrenamiento y 12 quedan como prueba sintética. Validación, prueba y escena nueva siguen siendo las reales.
+* **Determinismo:** reentrenar v1 en la misma GPU da cifras idénticas, así que la diferencia viene de los datos.
+
+| Conjunto | Modelo | mAP@0.5 | mAP@[.5:.95] | Aciertos / FP | Vacas (falsas) | Distractores como vaca |
+|---|---|---|---|---|---|---|
+| Prueba real | v1 | 0,926 | 0,770 | 38/45, 3 FP | 13/14 (1) | 0/31 |
+| Prueba real | v2 | 0,951 | 0,754 | 40/45, 1 FP | 14/14 (0) | 0/31 |
+| Escena nueva | v1 | 0,776 | 0,585 | 23/44, 2 FP | 19/20 (2) | 0/24 |
+| Escena nueva | v2 | 0,866 | 0,661 | 31/44, 6 FP | 20/20 (5) | 4/24 |
+| Prueba sintética | v1 | 0,562 | | | | 7/64 |
+| Prueba sintética | v2 | 1,000 | | | | 0/64 |
+
+* **En los videos generados con IA**, v2 cuenta las vacas que hay: 3 y luego 4 en el primero, 2 en el segundo. v1 contaba 5 o 6 y 3.
+* **Error nuevo:** en la escena nueva, v2 toma por vaca una oveja blanca echada en 4 imágenes. v1 no la detectaba.
+* **Decisión:** el sistema usa v2.

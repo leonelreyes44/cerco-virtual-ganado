@@ -10,3 +10,12 @@ __pycache__/
 .ipynb_checkpoints/
 # Material de la sustentación (no va al repositorio)
 presentacion/
+# Segunda iteración (v2): datos sintéticos en el release (datos_sinteticos.zip)
+sinteticas/
+datos_yolo_v2/
+modelos_v2/yolo11n_cerco/weights/
+modelos_v1_rerun/
+runs/
+resultados/demo_v1_video*.mp4
+resultados/demo_v2_video*.mp4
+resultados/telemetria_v[12]_video*.jsonl

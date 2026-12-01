@@ -12,7 +12,7 @@ from ultralytics import YOLO
 
 
 def main(datos, dir_salida, epocas=60):
-    dir_salida = pathlib.Path(dir_salida)
+    dir_salida = pathlib.Path(dir_salida).resolve()   # ruta absoluta: Ultralytics manda las relativas a runs/detect/
     modelo = YOLO("yolo11n.pt")                      # 2,6 M parámetros, preentrenado en COCO (80 clases)
     inicio = time.time()
     modelo.train(data=datos, epochs=int(epocas), imgsz=640, batch=16, seed=42, deterministic=True,

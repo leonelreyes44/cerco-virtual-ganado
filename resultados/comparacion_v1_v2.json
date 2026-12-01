@@ -1,0 +1,50 @@
+{
+ "prueba | v1": {
+  "mAP@0.5": 0.926,
+  "mAP@[.5:.95]": 0.77,
+  "aciertos / FP": "38/45 · 3 FP",
+  "vacas detectadas": "13/14",
+  "falsas vacas": 1,
+  "distractores como vaca": "0/31"
+ },
+ "prueba | v2": {
+  "mAP@0.5": 0.951,
+  "mAP@[.5:.95]": 0.754,
+  "aciertos / FP": "40/45 · 1 FP",
+  "vacas detectadas": "14/14",
+  "falsas vacas": 0,
+  "distractores como vaca": "0/31"
+ },
+ "escena nueva | v1": {
+  "mAP@0.5": 0.776,
+  "mAP@[.5:.95]": 0.585,
+  "aciertos / FP": "23/44 · 2 FP",
+  "vacas detectadas": "19/20",
+  "falsas vacas": 2,
+  "distractores como vaca": "0/24"
+ },
+ "escena nueva | v2": {
+  "mAP@0.5": 0.866,
+  "mAP@[.5:.95]": 0.661,
+  "aciertos / FP": "31/44 · 6 FP",
+  "vacas detectadas": "20/20",
+  "falsas vacas": 5,
+  "distractores como vaca": "4/24"
+ },
+ "prueba sintética | v1": {
+  "mAP@0.5": 0.562,
+  "mAP@[.5:.95]": 0.411,
+  "aciertos / FP": "38/78 · 16 FP",
+  "vacas detectadas": "9/14",
+  "falsas vacas": 12,
+  "distractores como vaca": "7/64"
+ },
+ "prueba sintética | v2": {
+  "mAP@0.5": 1.0,
+  "mAP@[.5:.95]": 0.914,
+  "aciertos / FP": "78/78 · 0 FP",
+  "vacas detectadas": "14/14",
+  "falsas vacas": 0,
+  "distractores como vaca": "0/64"
+ }
+}
