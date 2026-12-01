@@ -607,6 +607,30 @@ for eje, (nombre, original) in zip(ejes, particion_sint["train"][::12]):
     eje.imshow(img); eje.axis("off"); eje.set_title(nombre, fontsize=10)
 plt.suptitle("Imágenes sintéticas con sus cajas revisadas (verde: vaca, naranja: otro animal)"); plt.tight_layout(); plt.show()
 
+# %% [markdown]
+# **Balance de clases** (objetos por partición, con las sintéticas):
+
+# %%
+def contar_objetos(particion, filtro=lambda nombre: True):
+    imagenes = vacas = otros = 0
+    for f in pathlib.Path(f"{DIR_YOLO_V2}/labels/{particion}").glob("*.txt"):
+        if not filtro(f.stem): continue
+        clases = [l.split()[0] for l in f.read_text().split("\n") if l.strip()]
+        imagenes += 1; vacas += clases.count("0"); otros += len(clases) - clases.count("0")
+    return {"imágenes": imagenes, "vacas": vacas, "otros animales": otros, "otros por cada vaca": round(otros / vacas, 1)}
+
+es_sintetica = lambda nombre: nombre.startswith("sint_")
+balance = pd.DataFrame.from_dict({"entrenamiento v1 (solo reales)": contar_objetos("train", lambda n: not es_sintetica(n)),
+                                  "sintéticas agregadas": contar_objetos("train", es_sintetica),
+                                  "entrenamiento v2": contar_objetos("train"),
+                                  "validación": contar_objetos("val"), "prueba": contar_objetos("test"),
+                                  "escena nueva": contar_objetos("escena_nueva"),
+                                  "prueba sintética": contar_objetos("prueba_sintetica")}, orient="index")
+balance
+
+# %% [markdown]
+# El desbalance se mantiene a propósito: unos 2,7 otros animales por cada vaca en el entrenamiento de v2, frente a 2,5 en v1. Las sintéticas no buscaban equilibrar las clases sino traer **ejemplos difíciles**: vacas en posturas y apariencias nuevas (pasamos de 85 a 164 vacas de entrenamiento) junto a muchos distractores, que es como se ve un corral. Para el cerco, el error que más importa es tomar un distractor por vaca, así que conviene que el modelo vea muchos. Validación, prueba y escena nueva no cambian.
+
 # %%
 inicio = time.time()
 modelo_v2 = YOLO("yolo11n.pt")
