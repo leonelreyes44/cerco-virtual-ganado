@@ -10,11 +10,11 @@ Cerco virtual para ganado. Decisión: **YOLO11n** como modelo del sistema, compa
   * validación: 27 imágenes y 63 objetos;
   * prueba: 27 imágenes y 45 objetos (14 vacas y 31 de otros animales).
 * **Escena nueva:** las 10 imágenes de validación externa del laboratorio, con 44 objetos (20 vacas y 24 de otros animales). Es una escena que el modelo no vio.
-* Conversión de COCO a YOLO: [[coco_a_yolo.py]]. La caja de cada objeto se calcula con los extremos del polígono.
+* Conversión de COCO a YOLO: la caja de cada objeto se calcula con los extremos del polígono.
 
 ## Entrenamiento de YOLO
 
-* [[entrenar_yolo.py]]: ajuste fino de `yolo11n.pt`, preentrenado en COCO.
+* Ajuste fino de `yolo11n.pt`, preentrenado en COCO.
 * Configuración: 60 épocas, imagen de 640, lote de 16, semilla 42 y paciencia de 25.
 * Duró 349 s en la RTX 4060 local.
 * Mejor época en validación: mAP@0.5 0,913 y mAP@[.5:.95] 0,770.
@@ -22,7 +22,7 @@ Cerco virtual para ganado. Decisión: **YOLO11n** como modelo del sistema, compa
 
 ## Comparación
 
-* El script es [[comparar_modelos.py]] y los resultados completos, con el detalle por imagen y por clase, quedan en `resultados/comparacion.json`.
+* Los resultados completos, con el detalle por imagen y por clase, quedan en `resultados/comparacion.json`.
 * Faster R-CNN y Mask R-CNN se cargaron de los pesos del laboratorio (`faster.pth` y `mask.pth`, en Drive).
 * Sus cifras **coinciden con las del laboratorio**: Faster R-CNN, 0,903 y 40/45; Mask R-CNN, 41/45 en prueba y 37/44 con 9 FP en la escena nueva. Por eso la comparación es directa.
 * "Aciertos" usa la misma regla del laboratorio: confianza ≥ 0,5, misma clase e IoU ≥ 0,5.
@@ -56,9 +56,9 @@ Cerco virtual para ganado. Decisión: **YOLO11n** como modelo del sistema, compa
 
 ## Demo del cerco virtual
 
-* [[cerco_virtual.py]] hace la detección con YOLO, se queda solo con `vaca` y toma como punto de apoyo el centro inferior de la caja. Con `cv2.pointPolygonTest` decide si está dentro o fuera de la zona.
+* El sistema hace la detección con YOLO, se queda solo con `vaca` y toma como punto de apoyo el centro inferior de la caja. Con `cv2.pointPolygonTest` decide si está dentro o fuera de la zona.
 * La alerta salta si una vaca está fuera durante 5 cuadros seguidos.
-* El script escribe el video anotado y un mensaje JSON por segundo, la telemetría que se enviaría por MQTT.
+* Escribe el video anotado y un mensaje JSON por segundo, la telemetría que se enviaría por MQTT.
 * Se probó con el video del laboratorio, `mi_video.mp4`: 599 cuadros, 53 ms por cuadro en GPU incluyendo el dibujo. La zona permitida es la mitad izquierda del corral.
 * Salidas: `resultados/demo_cerco_virtual.mp4` y `resultados/telemetria.jsonl`.
 * **Errores vistos en la demo:**
