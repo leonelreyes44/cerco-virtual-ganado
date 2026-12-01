@@ -18,7 +18,7 @@ En el Valle del Cauca se registraron 1.438 casos de hurto de ganado entre 2010 y
 
 ![Pipeline del cerco virtual](figuras/pipeline_cerco_virtual.png)
 
-A la izquierda está lo que corre cuadro a cuadro junto a la cámara; a la derecha, el entrenamiento, que se hace una sola vez y entrega los pesos. El diagrama se genera con `dibujar_pipeline.py`.
+A la izquierda está lo que corre cuadro a cuadro junto a la cámara; a la derecha, el entrenamiento, que se hace una sola vez y entrega los pesos.
 
 ## Datos
 
@@ -93,20 +93,12 @@ Al probar el cerco en videos nuevos, entre ellos dos generados con IA a partir d
 |---|---|
 | `Proyecto_Final_Cerco_Virtual.ipynb` | Notebook completo, sin salidas, para ejecutar en Colab |
 | `Proyecto_Final_Cerco_Virtual_ejecutado.ipynb` | El mismo notebook con todas las salidas y figuras |
-| `coco_a_yolo.py` | Convierte las anotaciones COCO (polígonos) a YOLO con la partición del laboratorio |
-| `entrenar_yolo.py` | Ajuste fino de YOLO11n: 60 épocas, imagen de 640, semilla 42 |
-| `comparar_modelos.py` | Compara YOLO11n, Faster R-CNN y Mask R-CNN; escribe `resultados/comparacion.json` |
-| `cerco_virtual.py` | Sistema completo sobre un video: detección, zona, alerta y telemetría |
-| `anotar_sinteticas.py` | Propone cajas con LocateAnything-3B para las imágenes generadas con IA |
-| `armar_dataset_v2.py` | Aplica la revisión manual, separa la prueba sintética y arma `datos_yolo_v2` |
-| `evaluar_v1_v2.py` | Compara v1 y v2, incluida la métrica de distractores como vaca; escribe `resultados/comparacion_v1_v2.json` |
 | `modelos/yolo11n_cerco_best.pt` | Pesos de YOLO11n v1, solo datos reales (5,5 MB) |
 | `modelos_v2/yolo11n_cerco_best.pt` | Pesos de YOLO11n v2, con sintéticas (5,5 MB); es el que usa el sistema |
 | `modelos/yolo11n_cerco/`, `modelos_v2/yolo11n_cerco/` | Curvas de entrenamiento, matriz de confusión y configuración |
 | `resultados/` | Comparaciones (`comparacion.json`, `comparacion_v1_v2.json`), video de la demo y telemetría (`telemetria.jsonl`) |
 | `resumen_resultados.md` | Tablas y lectura de los resultados |
-| `notebook_fuente.py`, `armar_notebook.py` | Fuente del notebook en formato *percent* y el script que lo arma |
-| `dibujar_pipeline.py`, `figuras/` | Script y figura del diagrama del pipeline |
+| `figuras/` | Diagrama del pipeline |
 
 Los datos y los pesos de Faster y Mask R-CNN pesan unos 330 MB. Superan el límite de GitHub, así que están en el [release v1.0](https://github.com/leonelreyes44/cerco-virtual-ganado/releases/tag/v1.0) como `datos_lab_deteccion.zip`. Las imágenes sintéticas, con sus etiquetas, y los dos videos generados con IA están en el mismo release como `datos_sinteticos.zip` (26 MB). El notebook descarga ambos paquetes solo.
 
@@ -121,17 +113,11 @@ Los datos y los pesos de Faster y Mask R-CNN pesan unos 330 MB. Superan el lími
 **En local:**
 
 ```bash
-pip install -r requirements.txt
-# descomprimir datos_lab_deteccion.zip en ./lab_deteccion
-python coco_a_yolo.py lab_deteccion/dataset lab_deteccion/validacion datos_yolo
-python entrenar_yolo.py datos_yolo/datos.yaml modelos
-python comparar_modelos.py datos_yolo modelos/yolo11n_cerco_best.pt lab_deteccion/modelos resultados/comparacion.json
-python cerco_virtual.py modelos/yolo11n_cerco_best.pt lab_deteccion/mi_video.mp4 resultados/demo_cerco_virtual.mp4 resultados/telemetria.jsonl "0.1,0.18;0.6,0.18;0.6,0.97;0.04,0.97"
-# modelo v2: descomprimir datos_sinteticos.zip en ./sinteticas
-python armar_dataset_v2.py --solo-copiar sinteticas datos_yolo datos_yolo_v2
-python entrenar_yolo.py datos_yolo_v2/datos.yaml modelos_v2
-python evaluar_v1_v2.py datos_yolo_v2 resultados/comparacion_v1_v2.json v1=modelos/yolo11n_cerco_best.pt v2=modelos_v2/yolo11n_cerco_best.pt
+pip install -r requirements.txt jupyter
+jupyter notebook Proyecto_Final_Cerco_Virtual.ipynb
 ```
+
+El notebook trae todo el código (conversión de datos, entrenamiento, comparación, cerco virtual y modelo v2) y descarga los datos del release.
 
 ## Limitaciones y trabajo futuro
 

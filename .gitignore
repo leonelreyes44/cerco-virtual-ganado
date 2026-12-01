@@ -19,3 +19,6 @@ runs/
 resultados/demo_v1_video*.mp4
 resultados/demo_v2_video*.mp4
 resultados/telemetria_v[12]_video*.jsonl
+
+# Scripts auxiliares (todo el código está en el notebook)
+/*.py
