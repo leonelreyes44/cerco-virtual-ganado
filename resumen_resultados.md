@@ -84,3 +84,24 @@ Cerco virtual para ganado. Decisión: **YOLO11n** como modelo del sistema, compa
 * **En los videos generados con IA**, v2 cuenta las vacas que hay: 3 y luego 4 en el primero, 2 en el segundo. v1 contaba 5 o 6 y 3.
 * **Error nuevo:** en la escena nueva, v2 toma por vaca una oveja blanca echada en 4 imágenes. v1 no la detectaba.
 * **Decisión:** el sistema usa v2.
+
+## Prueba fuera de la maqueta: vacas reales y videos generados con IA (2026-12-01)
+
+* **Objetivo:** ver si el detector reconoce vacas reales.
+* **Videos:** tres de dron con vacas reales (Pexels, licencia libre) y tres generados con Gemini.
+* **Medida:** vacas detectadas por cuadro, promedio de unos 40 cuadros con confianza ≥ 0,5. Se compara con el YOLO11n original preentrenado en COCO.
+
+| Video | Vacas en escena | v1 | v2 | YOLO11n COCO | Qué hace v2 |
+|---|---|---|---|---|---|
+| Real: lechería con Holstein, dron | más de 20 | 0,2 | 1,0 | 0,0 | Una caja por grupo de vacas |
+| Real: Angus negras en pastizal, contraluz | unas 3 | 0 | 0 | 0,5 | No detecta ninguna |
+| Real: prado de montaña, razas mezcladas | varias | 0 | 0,2 | 0,4 | Toma una vaca y un árbol por `otro_animal` |
+| IA: corral con 7 Holstein, cámara fija | 7 | 4,1 | 5,0 | 7,2 | Junta parejas pegadas; la alerta llega a tiempo (5 s) |
+| IA: el mismo corral con 13 vacas de razas mezcladas | 13 | 2,2 | 2,3 | 11,5 | Negras y pardas como `otro_animal`; no avisa cuando se sale la vaca negra |
+| IA: lechería con Holstein amontonadas, dron | unas 30 | 1,9 | 5,6 | 3,3 | Una caja para hasta 8 vacas |
+
+* **Funciona** cuando la escena se parece al entrenamiento: Holstein separadas y cámara fija en alto.
+* **Aprendizaje por atajo:** el modelo separa las clases por color. Las vacas negras y pardas salen como `otro_animal` con confianza de 0,78 a 0,87, y la fuga de una vaca negra no dispara la alerta.
+* **Vacas amontonadas:** encierra grupos en una caja, porque el dataset casi no tenía vacas pegadas ni tapadas.
+* **El ajuste fino reemplazó lo que YOLO sabía de vacas reales:** el modelo de COCO encuentra más vacas de otras razas, aunque con confianza baja.
+* **Corrección:** video real con varias razas y vacas amontonadas, con animales oscuros y claros en las dos clases.
