@@ -66,14 +66,6 @@ Cerco virtual para ganado. Decisión: **YOLO11n** como modelo del sistema, compa
   * el pasto del borde sale como `otro_animal`.
 * En ese video las vacas casi no se mueven. Para el video del proyecto conviene grabar uno en que una vaca **cruce** el límite.
 
-## Limitaciones
-
-* Son figuras de juguete y solo 2 modelos de vaca Holstein, así que hay brecha de dominio con vacas reales.
-* El dataset es pequeño: 128 imágenes de entrenamiento.
-* La escena nueva es una sola.
-* No se midió en la Raspberry Pi.
-* La telemetría se simula con un archivo JSONL; no hay un broker MQTT real.
-
 ## Segunda iteración: modelo v2 con datos sintéticos (2026-11-30)
 
 * **Motivo:** en videos nuevos, entre ellos dos generados con IA, v1 contaba como vaca a otros animales del corral.
