@@ -83,7 +83,7 @@ Al probar el cerco en videos nuevos, entre ellos dos generados con IA a partir d
 
 **En los videos generados con IA**, v2 cuenta las vacas que hay: 3 y luego 4 en el primero, 2 en el segundo. v1 contaba 5 o 6 y 3.
 
-**El costo:** en la escena nueva, v2 toma por vaca una oveja blanca echada, vista desde arriba, en 4 imágenes. v1 no la detectaba. El siguiente paso es generar ovejas y cabras echadas.
+**El costo:** en la escena nueva, v2 toma por vaca una oveja blanca echada, vista desde arriba, en 4 imágenes. v1 no la detectaba.
 
 **El sistema usa v2.** La comparación de los tres detectores de la tabla anterior sigue siendo con v1, porque los R-CNN no se reentrenaron con las sintéticas.
 
@@ -118,17 +118,3 @@ jupyter notebook Proyecto_Final_Cerco_Virtual.ipynb
 ```
 
 El notebook trae todo el código (conversión de datos, entrenamiento, comparación, cerco virtual y modelo v2) y descarga los datos del release.
-
-## Limitaciones y trabajo futuro
-
-* Son figuras de juguete y solo hay 2 modelos de vaca Holstein, así que existe brecha de dominio con vacas reales.
-* El dataset es pequeño: 128 imágenes reales de entrenamiento (178 con las sintéticas) y una sola escena nueva.
-* Los datos sintéticos traen sus propios sesgos: v2 confunde una oveja echada con una vaca. Los videos generados tienen artefactos, como una vaca que aparece de la nada.
-* La velocidad en la Raspberry Pi no se ha medido; la cifra en CPU del portátil es una aproximación.
-* La telemetría se simula con un archivo JSONL; no hay un broker MQTT real.
-* Si una vaca sale del cuadro de la cámara, deja de contarse como "fuera" y la alerta se apaga.
-* **Siguientes pasos:**
-  * generar ovejas y cabras echadas vistas desde arriba;
-  * capturar vacas reales en varias condiciones de luz;
-  * exportar el modelo a ONNX o NCNN y medir en la Pi;
-  * conectar un broker MQTT y el aplicativo web.
